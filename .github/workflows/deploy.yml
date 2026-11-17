@@ -45,12 +45,13 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           set -euo pipefail
-          URL=$(npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN" | tail -n1 | tr -d '\r')
-          echo "deployment: $URL"
+          NO_COLOR=1 npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
 
           ID=$(curl -sf -H "Authorization: Bearer $VERCEL_TOKEN" \
-                "https://api.vercel.com/v13/deployments/$URL?teamId=$VERCEL_ORG_ID" | jq -r .id)
+                "https://api.vercel.com/v6/deployments?projectId=$VERCEL_PROJECT_ID&teamId=$VERCEL_ORG_ID&target=production&limit=1" \
+                | jq -r '.deployments[0].uid')
           echo "deployment id: $ID"
+          test "$ID" != "null" && test -n "$ID"
 
           for domain in nyx.runs-on.dev www.c0nsen7.xyz; do
             curl -sf -X POST \
