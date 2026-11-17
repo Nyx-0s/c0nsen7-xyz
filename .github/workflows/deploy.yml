@@ -3,6 +3,11 @@ name: Deploy
 # Production deploys are build artifacts of a commit, never a hand-uploaded
 # directory: push to main (or run this workflow manually) and the same
 # install -> build -> deploy chain that produced the reviewed preview ships.
+#
+# This project's hostnames are pinned to specific deployments rather than
+# following `vercel deploy --prod`, so the workflow assigns them explicitly
+# after a successful deploy. The apex c0nsen7.xyz keeps its existing 307 to
+# www.c0nsen7.xyz and is deliberately not touched here.
 on:
   push:
     branches: [main]
@@ -36,6 +41,22 @@ jobs:
         run: npm run build
 
       - name: Deploy to production
-        run: npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          URL=$(npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN" | tail -n1 | tr -d '\r')
+          echo "deployment: $URL"
+
+          ID=$(curl -sf -H "Authorization: Bearer $VERCEL_TOKEN" \
+                "https://api.vercel.com/v13/deployments/$URL?teamId=$VERCEL_ORG_ID" | jq -r .id)
+          echo "deployment id: $ID"
+
+          for domain in nyx.runs-on.dev www.c0nsen7.xyz; do
+            curl -sf -X POST \
+              -H "Authorization: Bearer $VERCEL_TOKEN" \
+              -H "Content-Type: application/json" \
+              --data "{\"alias\":\"$domain\"}" \
+              "https://api.vercel.com/v2/deployments/$ID/aliases?teamId=$VERCEL_ORG_ID" > /dev/null
+            echo "$domain -> $ID"
+          done
