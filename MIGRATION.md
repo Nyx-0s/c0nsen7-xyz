@@ -35,24 +35,31 @@ changed, as intended) and all 78 CSS class names identical.
 
 ## Deployment workflow
 
-`.github/workflows/deploy.yml` deploys production on every push to `main`
-(and on manual dispatch): `npm ci` → `npm run build` → `vercel deploy --prod` →
-assign the live hostnames to that exact deployment.
+Production is built from `main` of `Nyx-0s/c0nsen7-xyz`. The supported deploy is run from a
+maintainer machine that holds a Vercel session:
+
+```bash
+npm ci && npm run build
+npx vercel deploy --prod --yes
+# then assign the hostnames to that deployment (next section)
+```
+
+`.github/workflows/deploy.yml` automates the same chain (`npm ci` → `npm run build` →
+`vercel deploy --prod` → assign hostnames) and is triggered manually from the Actions tab.
+It is **not** triggered by push: it needs a Vercel personal access token in the
+`VERCEL_TOKEN` secret, and the session credential minted by `vercel login` is an expiring
+token that CI cannot refresh. Create one at `vercel.com/account/tokens`, store it in the
+repository secrets, and the workflow becomes a one-click deploy.
 
 The hostname assignment step is required: this project's domains are pinned to specific
 deployments and do **not** follow `vercel deploy --prod` on their own. The workflow assigns
 `nyx.runs-on.dev` and `www.c0nsen7.xyz` to the new deployment via the Vercel alias API.
 The apex `c0nsen7.xyz` is deliberately not assigned, so its 307 to `www` stays intact.
 
-Repository secrets (Settings → Secrets → Actions): `VERCEL_TOKEN`, `VERCEL_ORG_ID`,
-`VERCEL_PROJECT_ID`. No runtime environment variables are needed — the site is static.
-
-Manual equivalent, from the repo root:
-
-```bash
-npm ci && npm run build
-npx vercel deploy --prod --yes            # then assign hostnames (see workflow step)
-```
+Repository secrets (Settings → Secrets → Actions): `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`
+are already set; `VERCEL_TOKEN` currently holds a session token that has expired and must be
+replaced with a personal access token. No runtime environment variables are needed — the
+site is static.
 
 ## Metadata
 
@@ -95,6 +102,8 @@ serving whatever build is assigned above.
    2027-01-30), not a Vercel-issued per-hostname certificate. A dedicated certificate was
    refused (`403 — You don't have permissions to access runs-on.dev`) because the apex is owned
    by another Vercel team. Serving is verified over TLS; renewal depends on that registry.
-3. Vercel GitHub App integration is not attached to this project (the project is flagged
-   `sourceless`), so deployment goes through the Actions workflow rather than Vercel's own
-   git integration.
+3. Vercel's native GitHub linkage is not attached: the project is flagged `sourceless` and
+   the link API returns `repo_not_found` for `c0nsen7-xyz` even though the GitHub App has
+   access to all repositories. Connecting it from the Vercel dashboard
+   (Project → Settings → Git → Connect Git Repository) would make Vercel build on push
+   directly and remove the need for the Actions workflow.

@@ -8,9 +8,12 @@ name: Deploy
 # following `vercel deploy --prod`, so the workflow assigns them explicitly
 # after a successful deploy. The apex c0nsen7.xyz keeps its existing 307 to
 # www.c0nsen7.xyz and is deliberately not touched here.
+# Manual dispatch only: this needs a Vercel personal access token in the
+# VERCEL_TOKEN secret, and a session token minted by `vercel login` will not
+# work in CI. Until that secret holds a real access token
+# (vercel.com/account/tokens), production deploys run from a maintainer machine
+# with `npx vercel deploy --prod` — see MIGRATION.md.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -45,6 +48,10 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           set -euo pipefail
+          if [ -z "${VERCEL_TOKEN:-}" ] || ! curl -sf -o /dev/null -H "Authorization: Bearer $VERCEL_TOKEN" https://api.vercel.com/v2/user; then
+            echo "::error::VERCEL_TOKEN is missing or not a valid Vercel access token. Create one at https://vercel.com/account/tokens and store it in this repo's VERCEL_TOKEN secret."
+            exit 1
+          fi
           NO_COLOR=1 npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
 
           ID=$(curl -sf -H "Authorization: Bearer $VERCEL_TOKEN" \
