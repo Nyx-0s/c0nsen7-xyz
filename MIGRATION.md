@@ -67,10 +67,12 @@ site is static.
 
 `<title>` `C0NSEN7 — Aryan Ahlawat` (the old TLD was hardcoded in the previous title),
 `rel=canonical` and `og:url` → `https://nyx.runs-on.dev`, `og:site_name` `C0NSEN7`,
-`twitter:card` summary, `robots: index, follow`. Brand link and contact channel now point at
-the new domain; the visible wordmark `C0NSEN7.XYZ` is left as the identity.
+`robots: index, follow`. Brand link and contact channel now point at the new domain; the visible
+wordmark `C0NSEN7.XYZ` is left as the identity.
 
-No sitemap or robots.txt existed before this migration and none was added.
+Added after the migration: a 1200×630 card image (`public/og.png`, `twitter:card`
+`summary_large_image`), and generated `robots.txt` + `sitemap.xml` pointing at the canonical
+host. `DEPLOYMENT.md` documents the indexing model, including the legacy-host `noindex`.
 
 ## Rollback
 
