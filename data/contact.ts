@@ -12,8 +12,8 @@ export interface ContactChannel {
 export const CONTACT: ContactChannel[] = [
   {
     id: 'domain',
-    label: 'c0nsen7.xyz',
-    href: 'https://c0nsen7.xyz',
+    label: 'nyx.runs-on.dev',
+    href: 'https://nyx.runs-on.dev',
     external: true,
   },
   // {

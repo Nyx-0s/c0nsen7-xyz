@@ -55,7 +55,7 @@ export default function NavFrame() {
         <div className="hud__row hud__row--top">
           <a
             className="brand"
-            href="https://c0nsen7.xyz"
+            href="https://nyx.runs-on.dev"
             data-cursor="open"
             aria-label="C0NSEN7.XYZ home"
           >
