@@ -32,11 +32,26 @@ export const metadata: Metadata = {
     siteName: 'C0NSEN7',
     locale: 'en_US',
     type: 'website',
+    images: [
+      {
+        url: '/og.png',
+        width: 1200,
+        height: 630,
+        type: 'image/png',
+        alt: 'C0NSEN7 — Aryan Ahlawat. Systems fail. I identify where, why, and how to rebuild them.',
+      },
+    ],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: TITLE,
     description: SOCIAL_DESCRIPTION,
+    images: [
+      {
+        url: '/og.png',
+        alt: 'C0NSEN7 — Aryan Ahlawat. Systems fail. I identify where, why, and how to rebuild them.',
+      },
+    ],
   },
 };
 
