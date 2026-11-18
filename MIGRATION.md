@@ -1,6 +1,8 @@
 # C0NSEN7 → nyx.runs-on.dev — migration record
 
 Status: **live, canonical metadata retargeted, deploys reproducible from git**. Completed 2026-11-17.
+Operating instructions — architecture, deploy steps, rollback, CI setup — are in
+[`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
 ## Production stack
 
@@ -95,9 +97,9 @@ serving whatever build is assigned above.
 
 ## Known limitations
 
-1. `/audio/score.mp3` returns 404 — the soundtrack file is absent from the source and was also
-   absent from the pre-migration production build, so this is not a regression. The sound
-   control toggles state correctly; drop the file into `public/audio/` to enable audio.
+1. `/audio/score.mp3` returns 404 by design. `lib/audio.ts` probes the path and falls back to
+   its synthesised WebAudio choir when no recording is present; no deployment has ever
+   contained that file. Drop a licensed recording at `public/audio/score.mp3` to use one.
 2. TLS on `nyx.runs-on.dev` is the `runs-on.dev` registry wildcard (`*.runs-on.dev`, valid to
    2027-01-30), not a Vercel-issued per-hostname certificate. A dedicated certificate was
    refused (`403 — You don't have permissions to access runs-on.dev`) because the apex is owned
