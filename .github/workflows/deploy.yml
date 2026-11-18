@@ -14,6 +14,8 @@ name: Deploy
 # (vercel.com/account/tokens), production deploys run from a maintainer machine
 # with `npx vercel deploy --prod` — see MIGRATION.md.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
