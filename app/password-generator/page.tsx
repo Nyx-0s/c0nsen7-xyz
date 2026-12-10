@@ -1,3 +1,5 @@
+'use client';
+
 export default function PasswordGenerator() {
   const length = 12;
   const symbols = true;

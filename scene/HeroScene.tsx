@@ -39,9 +39,9 @@ export default function HeroScene() {
           uCollapse: { value: 0 },
           uHit: { value: new THREE.Vector3(0, 0, 99) },
           uHitStrength: { value: 0 },
-          uBase: { value: new THREE.Color('#b9b5ad') },
-          uShade: { value: new THREE.Color('#4b463f') },
-          uRim: { value: new THREE.Color('#f4f2ee') },
+          uBase: { value: new THREE.Color('#c3a09b') },
+          uShade: { value: new THREE.Color('#45111d') },
+          uRim: { value: new THREE.Color('#f4ecdf') },
         },
       }),
     [],
@@ -121,7 +121,7 @@ export default function HeroScene() {
         </mesh>
         <lineSegments ref={cage} geometry={cageGeo}>
           <lineBasicMaterial
-            color="#57534e"
+            color="#6e4a4f"
             transparent
             opacity={0.16}
             depthWrite={false}
@@ -132,16 +132,16 @@ export default function HeroScene() {
       {/* machined ring — the core sits inside an instrument */}
       <mesh ref={ring} rotation={[Math.PI / 2.4, 0, 0]}>
         <torusGeometry args={[2.9, 0.022, 8, 160]} />
-        <meshStandardMaterial color="#57534e" roughness={0.35} metalness={0.8} />
+        <meshStandardMaterial color="#6e4a4f" roughness={0.35} metalness={0.8} />
       </mesh>
       <mesh rotation={[Math.PI / 2.1, 0.4, 0]}>
         <torusGeometry args={[3.5, 0.012, 8, 160]} />
-        <meshStandardMaterial color="#a8a29e" roughness={0.4} metalness={0.7} />
+        <meshStandardMaterial color="#a58186" roughness={0.4} metalness={0.7} />
       </mesh>
 
       <points geometry={dust} frustumCulled={false}>
         <pointsMaterial
-          color="#57534e"
+          color="#8e1b33"
           size={0.035}
           sizeAttenuation
           transparent

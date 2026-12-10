@@ -1,19 +1,30 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+
 export default function CookieMonster() {
-  // Set a cookie on visit and read it back
-  const set = "theme=dark; Path=/; Max-Age=86400; SameSite=Lax";
-  // We'll just demonstrate via a button that sets a cookie (client‑side) and reads it.
+  const [theme, setTheme] = useState<string | null>(null);
+
+  useEffect(() => {
+    const match = document.cookie.match(/theme=([^;]+)/);
+    setTheme(match ? match[1] : null);
+  }, []);
+
   return (
     <main>
       <h1>Cookie Monster</h1>
       <p>Set cookie: <code>theme=dark</code></p>
-      <button onClick={() => { document.cookie = "theme=dark; Max-Age=86400"; }}>Set Theme</button>
-      <p id="cookieVal"></p>
-      <script>
-        document.addEventListener("DOMContentLoaded", () => {
-          const match = document.cookie.match(/theme=([^;]+)/);
-          document.getElementById("cookieVal").textContent = match ? `Current theme: ${match[1]}` : "No theme cookie set.";
-        });
-      </script>
+      <button
+        onClick={() => {
+          document.cookie = 'theme=dark; Max-Age=86400; Path=/; SameSite=Lax';
+          setTheme('dark');
+        }}
+      >
+        Set Theme
+      </button>
+      <p id="cookieVal">
+        {theme ? `Current theme: ${theme}` : 'No theme cookie set.'}
+      </p>
     </main>
   );
 }

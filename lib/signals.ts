@@ -10,6 +10,9 @@ export const signals = {
   coreHover: 0,
   /** project focus: environment shift 0..1 */
   focus: 0,
+  /** drivable world offsets (-1..1), applied by the camera rig */
+  driveX: 0,
+  driveY: 0,
 };
 
 export const scrollState = {

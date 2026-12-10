@@ -1,3 +1,7 @@
+'use client';
+
+import React from 'react';
+
 export default function UtcNow() {
   const [utc, setUtc] = React.useState<string>(new Date().toISOString());
   React.useEffect(() => {

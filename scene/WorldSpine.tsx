@@ -37,16 +37,16 @@ export default function WorldSpine() {
     <group>
       <mesh geometry={geometry}>
         <meshBasicMaterial
-          color="#78716c"
+          color="#8e6a6a"
           transparent
-          opacity={0.22}
+          opacity={0.24}
           depthWrite={false}
         />
       </mesh>
       {markers.map((m, i) => (
         <mesh key={i} position={m.pos} rotation={m.rot}>
           <octahedronGeometry args={[0.32, 0]} />
-          <meshStandardMaterial color="#a8a29e" roughness={0.5} metalness={0.4} />
+          <meshStandardMaterial color="#b3968c" roughness={0.5} metalness={0.4} />
         </mesh>
       ))}
     </group>
