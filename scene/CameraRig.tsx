@@ -68,6 +68,11 @@ export default function CameraRig() {
     targetPos.current.x += pointerState.sx * parallax + driftX;
     targetPos.current.y += pointerState.sy * parallax * 0.6 + driftY;
 
+    // --- drivable world: opt-in offsets from the capabilities controls ----
+    targetPos.current.x += signals.driveX * 2.4;
+    targetPos.current.y += signals.driveY * 1.4;
+    targetLook.current.x += signals.driveX * 1.2;
+
     // --- boot framing: inside the core, then released --------------------
     const boot = smoothstep(Math.min(1, Math.max(0, signals.boot)));
     targetPos.current.lerp(
@@ -85,9 +90,20 @@ export default function CameraRig() {
     camera.position.copy(pos.current);
     camera.lookAt(look.current);
 
+    // cinematic bank: a degree of roll from pointer lean and scroll velocity
+    const roll = THREE.MathUtils.clamp(
+      -pointerState.sx * 0.022 - scrollState.velocity * 0.00035,
+      -0.045,
+      0.045,
+    );
+    camera.rotateZ(roll);
+
     const cam = camera as THREE.PerspectiveCamera;
-    if (Math.abs(cam.fov - keyFov) > 0.01) {
-      fov.current = THREE.MathUtils.lerp(fov.current, keyFov, alpha);
+    // velocity opens the lens a touch mid-scroll, then settles
+    const kick = Math.min(2.2, Math.abs(scrollState.velocity) * 0.006);
+    const targetFov = keyFov + kick;
+    if (Math.abs(cam.fov - targetFov) > 0.01) {
+      fov.current = THREE.MathUtils.lerp(fov.current, targetFov, alpha);
       cam.fov = fov.current;
       cam.updateProjectionMatrix();
     }

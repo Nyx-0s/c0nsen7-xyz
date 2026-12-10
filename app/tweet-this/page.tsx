@@ -1,13 +1,16 @@
-export default function TweetThis({
-  query,
-}: { query: URLSearchParams }) {
-  const text = query.get("text") || "Check out my portfolio!";
+export default async function TweetThis({
+  searchParams,
+}: {
+  searchParams: Promise<{ text?: string }>;
+}) {
+  const params = await searchParams;
+  const text = params.text || 'Check out my portfolio!';
   const encoded = encodeURIComponent(text);
   return (
     <main>
       <h1>Tweet This</h1>
       <p>
-        "Your text goes here" – easily shareable.
+        &quot;Your text goes here&quot; – easily shareable.
       </p>
       <a
         href={`https://twitter.com/intent/tweet?text=${encoded}`}
@@ -19,5 +22,3 @@ export default function TweetThis({
     </main>
   );
 }
-
-/* components */ export { TweetThis };

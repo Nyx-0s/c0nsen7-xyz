@@ -12,6 +12,7 @@ import Menu from '@/components/navigation/Menu';
 import SectionOverlays from '@/components/ui/SectionOverlays';
 import HoverCard from '@/components/ui/HoverCard';
 import Dossier from '@/components/ui/Dossier';
+import SignatureEffects from '@/components/effects/SignatureEffects';
 
 import { SECTION_COUNT } from '@/lib/sections';
 
@@ -43,6 +44,7 @@ export default function Experience() {
       <Menu />
       <HoverCard />
       <Dossier />
+      <SignatureEffects />
       <Cursor />
       <Preloader />
     </>

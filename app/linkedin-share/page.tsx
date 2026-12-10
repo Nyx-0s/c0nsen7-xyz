@@ -1,7 +1,10 @@
-export default function LinkedInShare({
-  query,
-}: { query: URLSearchParams }) {
-  const text = query.get("text") || "Check out my portfolio!";
+export default async function LinkedInShare({
+  searchParams,
+}: {
+  searchParams: Promise<{ text?: string }>;
+}) {
+  const params = await searchParams;
+  const text = params.text || 'Check out my portfolio!';
   const encoded = encodeURIComponent(text);
   return (
     <main>

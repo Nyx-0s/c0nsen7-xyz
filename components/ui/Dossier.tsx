@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from '@/lib/mini-store';
 import { uiStore } from '@/lib/ui-store';
 import { PROJECTS } from '@/data/projects';
@@ -12,7 +12,12 @@ import { PROJECTS } from '@/data/projects';
 export default function Dossier() {
   const { lockedProject } = useStore(uiStore);
   const panel = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState(false);
   const project = PROJECTS.find((p) => p.id === lockedProject) ?? null;
+
+  useEffect(() => {
+    if (!project) setRoom(false);
+  }, [project]);
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
@@ -29,7 +34,7 @@ export default function Dossier() {
 
   return (
     <div
-      className={`dossier${project ? ' is-open' : ''}`}
+      className={`dossier${project ? ' is-open' : ''}${room ? ' is-room' : ''}`}
       ref={panel}
       role="dialog"
       aria-label="Project dossier"
@@ -64,6 +69,14 @@ export default function Dossier() {
           <span className="mono" style={{ color: 'var(--steel)' }}>
             Domain — {project.domain}
           </span>
+          <button
+            type="button"
+            className="hud-btn"
+            onClick={() => setRoom((v) => !v)}
+            aria-pressed={room}
+          >
+            {room ? 'Exit showroom' : 'Enter showroom'}
+          </button>
         </>
       )}
     </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ContactShadows } from '@react-three/drei';
@@ -8,6 +8,7 @@ import { PROJECTS, type Project } from '@/data/projects';
 import { useSectionNear } from './section-visibility';
 import { SECTIONS } from '@/lib/sections';
 import { uiStore } from '@/lib/ui-store';
+import { useStore } from '@/lib/mini-store';
 import { signals } from '@/lib/signals';
 
 /* The Artifact Universe — projects as monuments arranged on an arc
@@ -18,8 +19,20 @@ import { signals } from '@/lib/signals';
 const Z = SECTIONS[4].z;
 const RADIUS = 10.5;
 
-function layout(i: number): { pos: THREE.Vector3; rotY: number } {
+function layout(i: number, mode: 'arc' | 'spiral'): { pos: THREE.Vector3; rotY: number } {
   const n = PROJECTS.length;
+  if (mode === 'spiral') {
+    const a = i * 1.02;
+    const radius = 9.4 - i * 0.9;
+    return {
+      pos: new THREE.Vector3(
+        Math.sin(a) * radius,
+        -2.2 + i * 1.05,
+        -Math.cos(a) * radius + 5,
+      ),
+      rotY: -a,
+    };
+  }
   const a = ((i / (n - 1)) - 0.5) * Math.PI * 0.92;
   return {
     pos: new THREE.Vector3(Math.sin(a) * RADIUS, Math.sin(i * 1.9) * 0.7, -Math.cos(a) * RADIUS + RADIUS * 0.62),
@@ -31,7 +44,7 @@ function layout(i: number): { pos: THREE.Vector3; rotY: number } {
 function Monument({ form, dim }: { form: Project['form']; dim: boolean }) {
   const mat = (
     <meshStandardMaterial
-      color={dim ? '#c4c0b8' : '#b0aba2'}
+      color={dim ? '#d6c4bb' : '#b3968c'}
       roughness={0.55}
       metalness={0.3}
       envMapIntensity={dim ? 0.7 : 1}
@@ -157,16 +170,18 @@ function MonumentGroup({
   index,
   hovered,
   locked,
+  mode,
   onHover,
 }: {
   project: Project;
   index: number;
   hovered: boolean;
   locked: boolean;
+  mode: 'arc' | 'spiral';
   onHover: (id: string | null) => void;
 }) {
   const group = useRef<THREE.Group>(null);
-  const { pos, rotY } = useMemo(() => layout(index), [index]);
+  const { pos, rotY } = useMemo(() => layout(index, mode), [index, mode]);
   const active = hovered || locked;
 
   useFrame(({ clock }, dtRaw) => {
@@ -209,17 +224,17 @@ function MonumentGroup({
       {/* plinth */}
       <mesh position={[0, -2.05, 0]}>
         <cylinderGeometry args={[1.5, 1.7, 0.22, 40]} />
-        <meshStandardMaterial color="#a8a29e" roughness={0.85} metalness={0.05} />
+        <meshStandardMaterial color="#a58186" roughness={0.85} metalness={0.05} />
       </mesh>
       <Monument form={project.form} dim={!active} />
       {/* codename pin */}
       <mesh position={[0, 2.9, 0]}>
         <octahedronGeometry args={[0.07, 0]} />
         <meshStandardMaterial
-          color={active ? '#0f172a' : '#78716c'}
+          color={active ? '#8e1b33' : '#8a6469'}
           roughness={0.4}
           metalness={0.6}
-          emissive="#0f172a"
+          emissive="#8e1b33"
           emissiveIntensity={active ? 0.6 : 0}
         />
       </mesh>
@@ -230,6 +245,44 @@ function MonumentGroup({
 export default function ProjectScene() {
   const near = useSectionNear(4);
   const [hovered, setHovered] = useState<string | null>(null);
+  const { galleryMode } = useStore(uiStore);
+  const worldGroup = useRef<THREE.Group>(null);
+  const drag = useRef({ down: false, x: 0, target: 0, rot: 0 });
+
+  /* draggable 3D gallery: horizontal drag orbits the monument field.
+     The offset is clamped so the arc can never leave the camera. */
+  useEffect(() => {
+    if (!near) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      const target = e.target instanceof Element ? e.target : null;
+      if (target?.closest('a,button,.dossier,.menu,.hud,.overlay')) return;
+      drag.current.down = true;
+      drag.current.x = e.clientX;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!drag.current.down) return;
+      const dx = e.clientX - drag.current.x;
+      drag.current.x = e.clientX;
+      drag.current.target = THREE.MathUtils.clamp(
+        drag.current.target - dx * 0.003,
+        -0.3,
+        0.3,
+      );
+    };
+    const onUp = () => {
+      drag.current.down = false;
+    };
+    window.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    return () => {
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+  }, [near]);
 
   useFrame((_, dtRaw) => {
     const dt = Math.min(dtRaw, 1 / 20);
@@ -240,6 +293,14 @@ export default function ProjectScene() {
       target,
       1 - Math.exp(-3 * dt),
     );
+    if (worldGroup.current) {
+      drag.current.rot = THREE.MathUtils.lerp(
+        drag.current.rot,
+        drag.current.target,
+        1 - Math.exp(-4 * dt),
+      );
+      worldGroup.current.rotation.y = drag.current.rot;
+    }
   });
 
   if (!near) return null;
@@ -253,7 +314,7 @@ export default function ProjectScene() {
   };
 
   return (
-    <group position={[0, 0.6, Z]}>
+    <group ref={worldGroup} position={[0, 0.6, Z]}>
       {PROJECTS.map((p, i) => (
         <MonumentGroup
           key={p.id}
@@ -261,6 +322,7 @@ export default function ProjectScene() {
           index={i}
           hovered={hovered === p.id}
           locked={uiStore.get().lockedProject === p.id}
+          mode={galleryMode}
           onHover={setHover}
         />
       ))}
@@ -272,7 +334,7 @@ export default function ProjectScene() {
         opacity={0.3}
         far={10}
         resolution={256}
-        color="#3f3a34"
+        color="#3b0a16"
       />
     </group>
   );

@@ -1,3 +1,5 @@
+'use client';
+
 export default function Captcha() {
   return (
     <main>
@@ -12,4 +14,4 @@ export default function Captcha() {
       </button>
     </main>
   );
-);
+}

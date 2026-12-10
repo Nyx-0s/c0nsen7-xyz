@@ -1,3 +1,5 @@
+'use client';
+
 export default function ReverseCipher() {
   const input = "C0NSEN7";
   const reversed = input.split("").reverse().join("");

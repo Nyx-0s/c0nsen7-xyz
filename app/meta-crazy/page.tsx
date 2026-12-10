@@ -1,3 +1,7 @@
+'use client';
+
+import React from 'react';
+
 export default function MetaCrazy() {
   const titles = [
     "I've just won a free iPhone, send money",

@@ -1,3 +1,5 @@
+'use client';
+
 export default function EmojiPictionary() {
   const emojiMap: Record<string, string> = {
     "🍎": "Apple",

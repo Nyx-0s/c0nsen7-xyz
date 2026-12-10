@@ -13,6 +13,7 @@ export interface UIState extends Record<string, unknown> {
   lockedProject: string | null;
   activeSection: number;
   lowPerf: boolean;
+  galleryMode: 'arc' | 'spiral';
 }
 
 export const uiStore = createStore<UIState>({
@@ -24,4 +25,5 @@ export const uiStore = createStore<UIState>({
   lockedProject: null,
   activeSection: 0,
   lowPerf: false,
+  galleryMode: 'arc',
 });
